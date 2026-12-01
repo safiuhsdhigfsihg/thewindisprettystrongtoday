@@ -964,6 +964,7 @@ getgenv().BOT_STOP = function()
     autoOn = false
     pcall(toggleHide, false, true)
     pcall(toggleFling, false, nil, true)
+  game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(".", "All")
 end
 
 if CONFIG.afk ~= false then setAfk(true, true) end
