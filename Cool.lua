@@ -1,13 +1,13 @@
 --[[
   Combined bot script: the original strippedbot + every add-on, in ONE file (no other script is loaded).
   Run it with the short loader:
-      getgenv().CONFIG = { main = "user_1", mains = {"user_2"} }
+      getgenv().CONFIG = { main = "YourMainUsername", mains = {"AnotherMainUsername"} }
       loadstring(game:HttpGet("<raw link to THIS file>", true))()
   Optional CONFIG keys:
       bots = { name = "group" }   -- extra/override bot accounts (the built-in list is below)
       afk = false                 -- start with the focus spoof off
       summonRadius = {4, 10}      -- .summon lands this many studs from the player
-      enlightener = "bot that gives enlighten when it has it"   -- the one bot that answers .enlighten
+      enlightener = "botname"   -- the one bot that answers .enlighten (default: first bot alphabetically)
       boombox = "boombox"         -- tool name to look for in the bot's hand
 ]]
 
@@ -65,8 +65,7 @@ local function addBot(name, g)
     NAMES[K(name)] = name
 end
 for n, g in pairs({ -- USERNAMES (the @name, not the display name)
-    AWwLSRXcjsRWej = "A", BQFJeGaEkVvP = "A", BYZDPMVZcmJJzF = "A", Gpei4biCTrfW9o = "A",
-    o4pEbQgaZQc9l7 = "A", CommanderOfTheNull = "A", qbUMZl95eys5Gk = "A", wc7W4QEVJa23Vr = "A",
+    esisgbhsdeugfhbidsgb = "A", Nhf5JbeIoc4d = "A",
 }) do addBot(n, g) end
 for n, g in pairs(CONFIG.bots or {}) do
     if type(n) == "number" then addBot(g) else addBot(n, g) end
@@ -744,7 +743,15 @@ local function handle(msg, plr)
 
     elseif cmd == "enlighten" then
         -- only the enlightener bot answers, whatever group filter was used
-        if K(lp.Name) == K(CONFIG.enlightener or "CommanderOfTheNull") then
+        local enl = CONFIG.enlightener and K(CONFIG.enlightener)
+        if not (enl and BOTS[enl]) then -- default: the alphabetically first roster bot that is in the server
+            enl = nil
+            for _, p in ipairs(Players:GetPlayers()) do
+                local k = K(p.Name)
+                if BOTS[k] and (not enl or k < enl) then enl = k end
+            end
+        end
+        if meK == enl then
             task.delay(.3, say, ";enlighten " .. dn(sp))
         end
 
